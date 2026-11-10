@@ -327,3 +327,18 @@ Downloaded backdrop and sound folders now share the host-only library integratio
 نشانک گالری توربو با inset-inline-start در ابتدای جهت نوشتار قرار می‌گیرد؛ در RTL سمت راست و در LTR سمت چپ است. دکمهٔ پخش در گوشهٔ مقابل باقی می‌ماند.
 
 اعتبارسنجی این تغییر: بیلد آفلاین هر دو ادیتور، انتقال ورودی‌های خام به Android assets و ساخت Website Debug APK موفق بود. تست GalleryNamesDeviceTest روی گوشی 2412DPC0AG برای هر دو موتور، گالری صدا و شکلک، کاهش فونت و حداکثر دو خط بدون تغییر ابعاد کارت را بررسی کرد؛ همچنین جدا بودن نشانک و پخش توربو در fa/ar/en تأیید شد. واحد اندازه‌گیری متن و lint مؤلفهٔ جدید نیز موفق‌اند.
+
+## Develop synchronization — 2026-11-10
+
+Incoming origin/develop: `96b9b34`. Local recovery commit before merge: `c898379`.
+
+3 commits: VM f26ff67 -> 0cb82af and render 430b44f -> 655edeb together; wait for custom project fonts before loading completes, improve extension load failures and concurrent permission checks; recognize repeated leading slashes before cdn-cgi in permission filtering.
+
+The update was explained before application. Preserve all custom offline media, downloaded folders/names, responsive gallery, RTL, font, bridge and packaging contracts. Library catalog files did not change, so no media download is required. The pinned local quality packager is independent and remains unchanged. General CI/manual policy and custom release/restore exceptions remain unchanged. Only my-develop is updated; develop is not modified.
+
+
+Validation completed: dependency installation from the official npm/GitHub sources succeeded without HTTP 403 and without a proxy. Both offline editors and all four Windows installers built. Every web output file in Windows x64/ia32 matched the corresponding Android raw build by SHA256 (Scratch 1590 files, Turbo 1711); no source maps were present. Real Electron tests on both architectures passed fa/ar/en, offline sprite library access, SB3 save/reload and stable VM identity. Updated raw builds were copied to the Android host with backups outside assets; the combined Website Debug APK built and was installed on device 2412DPC0AG. GalleryNamesDeviceTest passed for both engines, covering sprite/sound galleries and fixed-card long names, plus Turbo bookmark/play separation in fa/ar/en. Existing Android host startup/gamepad changes were not included in these editor merges.
+
+No source changes were required to adapt the existing customizations: incoming code touched dependency manifests, lockfiles and (Turbo only) the security filter. Custom bridges, local media, downloaded folders/names, gallery layout, RTL fixes, BYekan, language restrictions, tutorial removal, isolated quality packager/player, build targets and custom release/restore workflows remain intact. No push or remote release was performed.
+
+Turbo validation: 99 unit tests and 6 desktop downloaded-library tests passed; scoped ESLint on tw-security-manager.jsx passed. Electron checks confirmed that normal trusted paths remain allowed, both /cdn-cgi/trace and //cdn-cgi/trace are rejected, and renderer.setCustomFonts returns a Promise. VM/render were upgraded together to the pinned upstream hashes. The independently pinned local packager runtime was not replaced or regenerated.
