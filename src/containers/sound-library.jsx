@@ -1,3 +1,7 @@
+import {localizeDownloadedItem, downloadedFirst} from '../lib/downloaded-item-name';
+import {loadDownloadedMedia, addDownloadedMedia, readDownloadedMedia} from '../lib/downloaded-media';
+import {downloadedTag} from '../lib/downloaded-sprites';
+import log from '../lib/log';
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -67,10 +71,17 @@ class SoundLibrary extends React.PureComponent {
         this.handleStop = null;
 
         this.state = {
+            downloaded: [],
             data: null
         };
     }
     componentDidMount () {
+        this.downloadedMounted = true;
+        loadDownloadedMedia('sounds').then(downloaded => {
+            if (this.downloadedMounted) this.setState({downloaded});
+        })
+            .catch(error => log.warn('Downloaded media catalog failed', error));
+
         const soundLibrary = getSoundLibrary();
         if (soundLibrary.then) {
             soundLibrary.then(data => this.setState({
@@ -86,6 +97,7 @@ class SoundLibrary extends React.PureComponent {
         this.playingSoundPromise = null;
     }
     componentWillUnmount () {
+        this.downloadedMounted = false;
         this.stopPlayingSound();
     }
     onStop () {
@@ -127,7 +139,7 @@ class SoundLibrary extends React.PureComponent {
         }
     }
     handleItemMouseEnter (soundItem) {
-        const md5ext = soundItem._md5;
+        const md5ext = soundItem._md5 || 'downloaded';
         const idParts = md5ext.split('.');
         const md5 = idParts[0];
         const vm = this.props.vm;
@@ -138,7 +150,9 @@ class SoundLibrary extends React.PureComponent {
 
         // Save the promise so code to stop the sound may queue the stop
         // instruction after the play instruction.
-        this.playingSoundPromise = vm.runtime.storage.load(vm.runtime.storage.AssetType.Sound, md5)
+        this.playingSoundPromise = (soundItem.downloadedMedia ? readDownloadedMedia(soundItem)
+            .then(data => ({data: new Uint8Array(data)})) :
+            vm.runtime.storage.load(vm.runtime.storage.AssetType.Sound, md5))
             .then(soundAsset => {
                 if (soundAsset) {
                     const sound = {
@@ -168,6 +182,13 @@ class SoundLibrary extends React.PureComponent {
         this.stopPlayingSound();
     }
     handleItemSelected (soundItem) {
+        if (soundItem.downloadedMedia) {
+            return addDownloadedMedia(this.props.vm, soundItem, 'sounds')
+                .then(() => {
+                    this.props.onNewSound();
+                })
+                .catch(error => log.error('Downloaded media import failed', soundItem.name, error));
+        }
         const vmSound = {
             format: soundItem.format,
             md5: soundItem._md5,
@@ -184,10 +205,12 @@ class SoundLibrary extends React.PureComponent {
             <LibraryComponent
                 libraryType="sounds"
                 showPlayButton
-                data={this.state.data}
+                data={this.state.data && downloadedFirst([...this.state.data, ...this.state.downloaded.map(item =>
+                    ({...localizeDownloadedItem(item, this.props.intl.locale),
+                        rawURL: this.props.isRtl ? soundIconRtl : soundIcon}))])}
                 id="soundLibrary"
                 setStopHandler={this.setStopHandler}
-                tags={soundTags}
+                tags={this.state.downloaded.length ? [downloadedTag, ...soundTags] : soundTags}
                 title={this.props.intl.formatMessage(messages.libraryTitle)}
                 onItemMouseEnter={this.handleItemMouseEnter}
                 onItemMouseLeave={this.handleItemMouseLeave}

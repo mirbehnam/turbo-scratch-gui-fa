@@ -1,3 +1,8 @@
+import {localizeDownloadedItem, downloadedFirst} from '../lib/downloaded-item-name';
+import {
+    downloadedTag, loadDownloadedSprites, addDownloadedSprite
+} from '../lib/downloaded-sprites';
+import log from '../lib/log';
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -12,6 +17,11 @@ import LibraryComponent from '../components/library/library.jsx';
 import translateLibraryName from '../lib/libraries/translate-library-name.js';
 
 const messages = defineMessages({
+    downloadFailed: {
+        id: 'gui.spriteLibrary.downloadFailed',
+        defaultMessage: 'This downloaded sprite could not be opened.',
+        description: 'Error when a downloaded sprite file cannot be loaded'
+    },
     libraryTitle: {
         defaultMessage: 'Choose a Sprite',
         description: 'Heading for the sprite library',
@@ -26,17 +36,34 @@ class SpriteLibrary extends React.PureComponent {
             'handleItemSelect'
         ]);
         this.state = {
+            downloaded: [],
             data: getSpriteLibrary()
         };
     }
     componentDidMount () {
+        this.mounted = true;
+        loadDownloadedSprites().then(downloaded => {
+            if (this.mounted) this.setState({downloaded});
+        })
+            .catch(error => log.warn('SpriteLibrary: cannot load downloaded catalog', error));
         if (this.state.data.then) {
             this.state.data.then(data => this.setState({
                 data
             }));
         }
     }
+    componentWillUnmount () {
+        this.mounted = false;
+    }
     handleItemSelect (item) {
+        if (item.downloadedSpriteUrl) {
+            addDownloadedSprite(this.props.vm, item).then(() => this.props.onActivateBlocksTab())
+                .catch(error => {
+                    log.warn('SpriteLibrary: cannot add downloaded sprite', item.downloadedSpriteUrl, error);
+                    alert(this.props.intl.formatMessage(messages.downloadFailed)); // eslint-disable-line no-alert
+                });
+            return;
+        }
         // Randomize position of library sprite
         const localizedItem = {...item, name: translateLibraryName('sprites', item.name, this.props.intl.locale)};
         randomizeSpritePosition(localizedItem);
@@ -48,9 +75,11 @@ class SpriteLibrary extends React.PureComponent {
         return (
             <LibraryComponent
                 libraryType="sprites"
-                data={this.state.data.then ? null : this.state.data}
+                data={this.state.data.then ? null : downloadedFirst([...this.state.data,
+                    ...this.state.downloaded.map(item =>
+                    localizeDownloadedItem(item, this.props.intl.locale))])}
                 id="spriteLibrary"
-                tags={spriteTags}
+                tags={this.state.downloaded.length ? [downloadedTag, ...spriteTags] : spriteTags}
                 title={this.props.intl.formatMessage(messages.libraryTitle)}
                 removedTrademarks
                 onItemSelected={this.handleItemSelect}

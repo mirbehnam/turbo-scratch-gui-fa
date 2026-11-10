@@ -128,3 +128,10 @@ translations in editor-extras.json, including the `{file}` placeholder.
 GUI and block colors default to Theme.light regardless of OS theme/contrast;
 explicit user theme choices must persist. See docs/NETWORK_AUDIT.md for current
 offline assets, conditional network access, and the scope of observed behavior.
+
+
+## Downloaded sprites
+
+See [docs/DOWNLOADED_SPRITES.md](docs/DOWNLOADED_SPRITES.md) for the persistent Android folder, read-only host API, Windows executable-adjacent folder, sample sprite and build contracts. Preserve this library during asset replacement and upstream updates.
+
+Downloaded backdrops and sounds share the persistent downloaded library contract; see docs/DOWNLOADED_SPRITES.md. Preserve all three host folders when replacing editor assets.

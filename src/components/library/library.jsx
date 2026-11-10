@@ -178,6 +178,7 @@ class LibraryComponent extends React.Component {
         if (this.state.selectedTag === 'all' && !this.state.filterQuery) {
             const favoriteItems = this.props.data
                 .filter(dataItem => (
+                    !dataItem.downloadedSpriteUrl &&
                     this.state.initialFavorites.includes(dataItem[this.props.persistableKey])
                 ))
                 .map(dataItem => ({
@@ -190,8 +191,9 @@ class LibraryComponent extends React.Component {
             }
 
             return [
+                ...this.props.data.filter(item => item.downloadedSpriteUrl),
                 ...favoriteItems,
-                ...this.props.data
+                ...this.props.data.filter(item => !item.downloadedSpriteUrl)
             ];
         }
 
@@ -329,12 +331,12 @@ class LibraryComponent extends React.Component {
                                 insetIconURL={dataItem.insetIconURL}
                                 internetConnectionRequired={dataItem.internetConnectionRequired}
                                 isPlaying={this.state.playingItem === index}
-                                key={dataItem.key || (
+                                key={dataItem.downloadedSpriteUrl || dataItem.key || (
                                     typeof dataItem.name === 'string' ?
                                         dataItem.name :
                                         dataItem.rawURL
                                 )}
-                                name={typeof dataItem.name === 'string' ?
+                                name={dataItem.downloadedSpriteUrl ? dataItem.name : typeof dataItem.name === 'string' ?
                                     translateLibraryName(
                                         this.props.libraryType, dataItem.name, this.props.intl.locale
                                     ) :

@@ -19,6 +19,8 @@ const pickSupportedMessages = messages => codes.reduce((selected, locale) => {
 }, {});
 const messageOverrides = {
     ar: {
+        'gui.spriteLibrary.downloaded': 'تم تنزيلها',
+        'gui.spriteLibrary.downloadFailed': 'تعذر فتح هذه الشخصية المنزلة.',
         ...settingsMessages.ar,
         ...packagerMessages.ar,
         ...extraMessages.ar,
@@ -29,6 +31,8 @@ const messageOverrides = {
     },
     en: {},
     fa: {
+        'gui.spriteLibrary.downloaded': 'دانلودی‌ها',
+        'gui.spriteLibrary.downloadFailed': 'بازکردن این شکلک دانلودشده انجام نشد.',
         ...settingsMessages.fa,
         ...packagerMessages.fa,
         ...extraMessages.fa,

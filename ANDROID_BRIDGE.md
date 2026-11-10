@@ -179,3 +179,8 @@ The browser integration test simulates the native interface; it does not replace
 testing on a physical Android WebView. No APK was built or installed in this task.
 Installer compilation and unpacked-app execution were tested; installing into a
 user profile was not performed.
+
+Native Home phone imports are persisted in the host SB3 library before any editor
+opens. The user then clicks the project and chooses an engine; loading uses the
+same /projects/ URL and ready-state queue as other saved projects. Do not replace
+this with an immediate external-file cold-start import.

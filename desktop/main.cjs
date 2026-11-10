@@ -1,3 +1,4 @@
+const {createDownloadedSprites} = require('./downloaded-sprites.cjs');
 const {app, BrowserWindow, dialog, ipcMain, session, shell} = require('electron');
 const {createPackagerExporter} = require('./packager-export.cjs');
 const {shareFile, stopShareHelpers} = require('./share-file.cjs');
@@ -79,6 +80,16 @@ const createWindow = () => {
     window.setMenuBarVisibility(false);
     const exporter = createPackagerExporter({downloads: app.getPath('downloads'),
         cache: path.join(app.getPath('temp'), 'TurboWarpFA-packager'), shareFile});
+    const downloadedSprites = createDownloadedSprites(path.join(path.dirname(process.execPath), 'downloaded_sprites'));
+    downloadedSprites.prepare().catch(error => console.error('Cannot create downloaded sprite directory:', error));
+    ipcMain.handle('downloaded-sprites', async (event, message) => {
+        if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame ||
+            new URL(event.senderFrame.url).origin !== origin ||
+            !['/index.html', '/editor.html'].includes(new URL(event.senderFrame.url).pathname)) {
+            throw new Error('Untrusted export sender');
+        }
+        return downloadedSprites.request(message);
+    });
     ipcMain.handle('packager-export', async (event, message) => {
         if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame ||
             new URL(event.senderFrame.url).origin !== origin ||
@@ -90,6 +101,7 @@ const createWindow = () => {
     window.on('closed', () => {
         stopShareHelpers();
         ipcMain.removeHandler('packager-export');
+        ipcMain.removeHandler('downloaded-sprites');
         exporter.dispose().catch(error => console.error('Packager export cleanup failed:', error));
     });
     window.on('close', createCloseHandler({app, dialog, mainWindow: window, logger: console}));

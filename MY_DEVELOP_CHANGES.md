@@ -312,3 +312,18 @@ preferences. Explicit stored choices and legacy light/dark values remain support
 the default accent is unchanged. See docs/NETWORK_AUDIT.md for conditional network
 endpoints and the limits of the observed offline tests. Unit tests, browser tests
 under dark OS preference and a Windows Electron startup check passed.
+
+
+## Downloaded sprites
+
+See [docs/DOWNLOADED_SPRITES.md](docs/DOWNLOADED_SPRITES.md) for the persistent Android folder, read-only host API, Windows executable-adjacent folder, sample sprite and build contracts. Preserve this library during asset replacement and upstream updates.
+
+Downloaded backdrop and sound folders now share the host-only library integration; see docs/DOWNLOADED_SPRITES.md for supported formats and persistent storage paths.
+
+## نام‌های بلند در گالری
+
+نام کارت‌های معمولی گالری با عرض واقعی متن و ResizeObserver اندازه‌گیری می‌شود. نام‌های بلند با فونت ۰٫۷۵ rem، حداکثر دو خط و کمی بالاتر نمایش داده می‌شوند؛ ابعاد کارت و تصویر تغییر نمی‌کنند. پس از تغییر زبان، بارگذاری فونت یا تغییر عرض، اندازه دوباره محاسبه می‌شود. نام کامل در title باقی می‌ماند. کارت‌های ویژهٔ افزونه‌ها تغییر نکرده‌اند.
+
+نشانک گالری توربو با inset-inline-start در ابتدای جهت نوشتار قرار می‌گیرد؛ در RTL سمت راست و در LTR سمت چپ است. دکمهٔ پخش در گوشهٔ مقابل باقی می‌ماند.
+
+اعتبارسنجی این تغییر: بیلد آفلاین هر دو ادیتور، انتقال ورودی‌های خام به Android assets و ساخت Website Debug APK موفق بود. تست GalleryNamesDeviceTest روی گوشی 2412DPC0AG برای هر دو موتور، گالری صدا و شکلک، کاهش فونت و حداکثر دو خط بدون تغییر ابعاد کارت را بررسی کرد؛ همچنین جدا بودن نشانک و پخش توربو در fa/ar/en تأیید شد. واحد اندازه‌گیری متن و lint مؤلفهٔ جدید نیز موفق‌اند.
